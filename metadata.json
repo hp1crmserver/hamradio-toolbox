@@ -1,0 +1,10 @@
+{
+  "name": "HAM-TOOLS",
+  "description": "Suite técnica para radioaficionados: mapa interactivo de propagación en tiempo real, calculadora de antenas y frecuencias, libro de guardia QSO y estudio de tarjetas QSL.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
