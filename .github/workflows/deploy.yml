@@ -1,4 +1,4 @@
-name: Desplegar Hamradio Tools en GitHub Pages
+name: Desplegar HamRadio-Toolbox en GitHub Pages
 
 on:
   push:
@@ -25,10 +25,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
 
       - name: Instalar dependencias
-        run: npm ci
+        run: npm install --no-audit --no-fund
+
+      - name: Verificar tipos TypeScript
+        run: npm run lint
 
       - name: Compilar aplicación estática
         run: npm run build

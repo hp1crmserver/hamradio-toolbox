@@ -172,14 +172,6 @@ export default function App() {
         onLogout={handleLogout}
       />
 
-      <WorkspaceBar
-        operator={operator}
-        solar={solar}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onOpenLocationModal={() => setShowLocationModal(true)}
-      />
-
       {/* Category Sub-Navigation Bar */}
       <div className="w-full border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622]">
         <div className="max-w-[1440px] mx-auto px-6 py-2 flex items-center gap-2 overflow-x-auto">
@@ -220,6 +212,14 @@ export default function App() {
               })}
         </div>
       </div>
+
+      <WorkspaceBar
+        operator={operator}
+        solar={solar}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onOpenLocationModal={() => setShowLocationModal(true)}
+      />
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-6 py-7">
         {activeTool === 'propagation' && (
