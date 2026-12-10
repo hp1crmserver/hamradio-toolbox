@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeftRight, Radio } from 'lucide-react';
 import { detectAmateurBand, HAM_BANDS, SPEED_OF_LIGHT_MPS } from '../utils/hamMath';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface AntennaCalculatorProps {
   initialFreqMHz?: number | null;
@@ -131,23 +132,20 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
   }, [freqMHz, velocityFactor, dipoleAngle, coaxVf, fwdWatts, refWatts]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Unit Bar */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 text-balance">
-            Calculadora de Antenas y Conversor de Frecuencias
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 text-balance">
+            Calculadora de Antenas y Conversor
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Dimensionamiento físico exacto para HF, VHF y UHF con detección automática del plan de bandas IARU.
-          </p>
         </div>
 
         <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-1 bg-white dark:bg-[#111622]">
           <button
             type="button"
             onClick={() => setLengthUnit('m')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
               lengthUnit === 'm'
                 ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
                 : 'text-slate-600 dark:text-slate-400'
@@ -158,7 +156,7 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
           <button
             type="button"
             onClick={() => setLengthUnit('ft')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
               lengthUnit === 'ft'
                 ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
                 : 'text-slate-600 dark:text-slate-400'
@@ -170,15 +168,15 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
       </div>
 
       {/* Frequency <-> Wavelength Converter Panel */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 sm:p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-2">
             <ArrowLeftRight className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-              Conversor Bidireccional de Frecuencia y Longitud de Onda
+            <h2 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
+              Conversor Frecuencia ↔ Longitud de Onda
             </h2>
           </div>
-          <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
             c = 299,792,458 m/s
           </span>
         </div>
@@ -276,11 +274,12 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
           </div>
         </div>
 
-        {/* Quick Band Selector Bar */}
-        <div className="pt-2">
-          <span className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
-            Cargar frecuencia de referencia por banda
-          </span>
+        {/* Collapsible Quick Band Selector Bar */}
+        <CollapsibleSection
+          title="Cargar frecuencia rápida por banda (160m–70cm)"
+          summary={bandInfo.band ? `Actual: ${bandInfo.band.band} (${freqMHz.toFixed(3)} MHz)` : `${freqMHz.toFixed(3)} MHz`}
+          defaultOpen={false}
+        >
           <div className="flex flex-wrap gap-1.5">
             {HAM_BANDS.map((b) => {
               const active = bandInfo.band?.band === b.band;
@@ -300,16 +299,16 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
               );
             })}
           </div>
-        </div>
+        </CollapsibleSection>
       </section>
 
       {/* Antenna Geometry & Schematic Workspace */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Left Antenna Controls */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-6 space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 sm:p-5 space-y-4">
+          <div className="flex items-center gap-2 pb-2.5 border-b border-slate-200 dark:border-slate-800">
             <Radio className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
+            <h2 className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
               Diseño de Antena y Línea
             </h2>
           </div>
@@ -433,7 +432,7 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
 
           {/* Numeric Results Table */}
           {antennaMetrics && (
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-sm">
+            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-sm">
               {antennaType === 'dipole' && (
                 <>
                   <div className="flex justify-between">
@@ -548,8 +547,8 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
         </div>
 
         {/* Right Dynamic SVG Schematic Blueprint */}
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-6 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-2.5 border-b border-slate-200 dark:border-slate-800">
             <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
               Esquema Técnico de Cotas ({freqMHz.toFixed(3)} MHz)
             </h3>
@@ -558,7 +557,7 @@ export const AntennaCalculator: React.FC<AntennaCalculatorProps> = ({
             </span>
           </div>
 
-          <div className="my-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] p-4 flex items-center justify-center min-h-[300px]">
+          <div className="my-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] p-3 sm:p-4 flex items-center justify-center min-h-[220px] sm:min-h-[270px]">
             {antennaMetrics && antennaType === 'dipole' && (
               <svg viewBox="0 0 600 260" className="w-full max-w-[560px] h-auto">
                 {/* Dimension line */}

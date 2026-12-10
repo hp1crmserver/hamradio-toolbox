@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Calculator, Search } from 'lucide-react';
 import type { HamBand } from '../types/ham';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface FrequencyEntry {
   freqMHz: string;
@@ -114,14 +115,14 @@ export const FrequencyList: React.FC<FrequencyListProps> = ({ onSendToAntennaCal
   }, [search, bandFilter, catFilter]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 text-balance">
-            Frequency List · Directorio de Frecuencias
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 text-balance">
+            Directorio de Frecuencias
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Frecuencias internacionales de llamada, modos digitales, balizas IBP, emergencias y satélites.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Llamada internacional, modos digitales, balizas IBP, emergencias y satélites.
           </p>
         </div>
         <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -129,27 +130,27 @@ export const FrequencyList: React.FC<FrequencyListProps> = ({ onSendToAntennaCal
         </span>
       </div>
 
-      {/* Filters */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-[220px] max-w-md">
+      {/* Compact Search & Category Filter Bar */}
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-3.5 sm:p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div className="relative flex-1 lg:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar frecuencia, modo, ISS, QRP, APRS..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCatFilter(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
                   catFilter === cat
                     ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
                     : 'bg-slate-50 dark:bg-[#0B0E14] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -160,8 +161,15 @@ export const FrequencyList: React.FC<FrequencyListProps> = ({ onSendToAntennaCal
             ))}
           </div>
         </div>
+      </section>
 
-        <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+      {/* Auto-collapsible Band Filter Strip on Mobile */}
+      <CollapsibleSection
+        title="Filtrar por banda (160m–70cm)"
+        summary={bandFilter === 'Todas' ? 'Todas las bandas' : `Banda: ${bandFilter}`}
+        autoCollapseMobile={true}
+      >
+        <div className="flex flex-wrap gap-1.5">
           {BANDS.map((b) => (
             <button
               key={b}
@@ -177,61 +185,94 @@ export const FrequencyList: React.FC<FrequencyListProps> = ({ onSendToAntennaCal
             </button>
           ))}
         </div>
-      </section>
+      </CollapsibleSection>
 
-      {/* Table */}
+      {/* Results: Mobile Cards + Desktop Sticky Table */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
             No se encontraron frecuencias con esos criterios.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D111A] text-slate-500 dark:text-slate-400 font-medium">
-                  <th className="py-2.5 px-4 text-right">Frec (MHz)</th>
-                  <th className="py-2.5 px-4">Banda</th>
-                  <th className="py-2.5 px-4">Modo</th>
-                  <th className="py-2.5 px-4">Categoría</th>
-                  <th className="py-2.5 px-4">Descripción</th>
-                  <th className="py-2.5 px-4">Ámbito</th>
-                  <th className="py-2.5 px-4 text-right">Antena</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {filtered.map((item) => (
-                  <tr
-                    key={`${item.freqMHz}-${item.mode}`}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
-                  >
-                    <td className="py-2.5 px-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
-                      {item.freqMHz}
-                    </td>
-                    <td className="py-2.5 px-4 font-mono text-slate-700 dark:text-slate-300">{item.band}</td>
-                    <td className="py-2.5 px-4 font-mono font-semibold text-amber-700 dark:text-amber-400">
-                      {item.mode}
-                    </td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300">{item.category}</td>
-                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-200">{item.description}</td>
-                    <td className="py-2.5 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">{item.region}</td>
-                    <td className="py-2.5 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => onSendToAntennaCalc(parseFloat(item.freqMHz))}
-                        className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:underline font-semibold whitespace-nowrap"
-                      >
-                        <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Calcular antena</span>
-                      </button>
-                    </td>
+          <>
+            {/* Mobile Cards */}
+            <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800 max-h-[540px] overflow-y-auto">
+              {filtered.map((item) => (
+                <div key={`${item.freqMHz}-${item.mode}`} className="p-3.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-mono text-xs">
+                      <span className="text-sm font-bold tabular-nums text-slate-900 dark:text-white">
+                        {item.freqMHz} MHz
+                      </span>
+                      <span className="text-slate-500 dark:text-slate-400">· {item.band}</span>
+                      <span className="font-semibold text-amber-700 dark:text-amber-400">· {item.mode}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onSendToAntennaCalc(parseFloat(item.freqMHz))}
+                      className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400 font-semibold whitespace-nowrap shrink-0"
+                    >
+                      <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Antena</span>
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300">{item.description}</p>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {item.category} · {item.region}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table with Sticky Header */}
+            <div className="hidden md:block overflow-x-auto max-h-[520px] overflow-y-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#0D111A]">
+                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
+                    <th className="py-2.5 px-4 text-right">Frec (MHz)</th>
+                    <th className="py-2.5 px-4">Banda</th>
+                    <th className="py-2.5 px-4">Modo</th>
+                    <th className="py-2.5 px-4">Categoría</th>
+                    <th className="py-2.5 px-4">Descripción</th>
+                    <th className="py-2.5 px-4">Ámbito</th>
+                    <th className="py-2.5 px-4 text-right">Antena</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {filtered.map((item) => (
+                    <tr
+                      key={`${item.freqMHz}-${item.mode}`}
+                      className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                    >
+                      <td className="py-2 px-4 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                        {item.freqMHz}
+                      </td>
+                      <td className="py-2 px-4 font-mono text-slate-700 dark:text-slate-300">{item.band}</td>
+                      <td className="py-2 px-4 font-mono font-semibold text-amber-700 dark:text-amber-400">
+                        {item.mode}
+                      </td>
+                      <td className="py-2 px-4 text-slate-600 dark:text-slate-300">{item.category}</td>
+                      <td className="py-2 px-4 text-slate-700 dark:text-slate-200">{item.description}</td>
+                      <td className="py-2 px-4 text-slate-500 dark:text-slate-400 whitespace-nowrap">{item.region}</td>
+                      <td className="py-2 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => onSendToAntennaCalc(parseFloat(item.freqMHz))}
+                          className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:underline font-semibold whitespace-nowrap"
+                        >
+                          <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Calcular antena</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>
   );
 };
+

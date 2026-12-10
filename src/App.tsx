@@ -174,7 +174,7 @@ export default function App() {
 
       {/* Category Sub-Navigation Bar */}
       <div className="w-full border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622]">
-        <div className="max-w-[1440px] mx-auto px-6 py-2 flex items-center gap-2 overflow-x-auto">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-1.5 overflow-x-auto">
           {activeCategory !== 'resources'
             ? CATEGORY_SECTIONS[activeCategory].map((item) => {
                 const active = activeTool === item.id;
@@ -183,7 +183,7 @@ export default function App() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTool(item.id)}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
@@ -200,7 +200,7 @@ export default function App() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveResourceTab(tab.id)}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
@@ -221,7 +221,7 @@ export default function App() {
         onOpenLocationModal={() => setShowLocationModal(true)}
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-6 py-7">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5">
         {activeTool === 'propagation' && (
           <PropagationMap
             operator={operator}

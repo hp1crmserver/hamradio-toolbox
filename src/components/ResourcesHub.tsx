@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Play, Search, Square, Volume2 } from 'lucide-react';
+import { Play, Search, Square } from 'lucide-react';
 import type { ResourceTab } from '../types/ham';
+import { CollapsibleSection } from './CollapsibleSection';
 
 interface ResourcesHubProps {
   activeTab: ResourceTab;
@@ -318,15 +319,15 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Search */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 text-balance">
-            Recursos de Consulta para Radioaficionados
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 text-balance">
+            Recursos de Consulta
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Código Q, plan de bandas IARU, entrenador de Código Morse CW, fórmulas RF, abreviaciones y glosario técnico.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            Código Q, plan de bandas IARU, entrenador CW, fórmulas RF, abreviaciones y glosario.
           </p>
         </div>
 
@@ -338,7 +339,7 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filtrar en esta sección..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111622] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111622] text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
         )}
@@ -347,10 +348,19 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
       {/* 1. Q CODE */}
       {activeTab === 'qcode' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800 max-h-[560px] overflow-y-auto">
+            {filteredQCodes.map((row) => (
+              <div key={row.code} className="p-3.5 space-y-1">
+                <div className="font-mono text-sm font-bold text-amber-700 dark:text-amber-400">{row.code}</div>
+                <div className="text-xs font-medium text-slate-800 dark:text-slate-200">¿ {row.question}</div>
+                <div className="text-xs text-slate-600 dark:text-slate-400">→ {row.answer}</div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto max-h-[540px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D111A] text-slate-500 dark:text-slate-400 font-medium">
+              <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#0D111A]">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
                   <th className="py-2.5 px-4 w-24">Código</th>
                   <th className="py-2.5 px-4">Como pregunta (Q…?)</th>
                   <th className="py-2.5 px-4">Como respuesta o aviso</th>
@@ -359,11 +369,11 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {filteredQCodes.map((row) => (
                   <tr key={row.code} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-4 font-mono font-bold text-amber-700 dark:text-amber-400">
+                    <td className="py-2 px-4 font-mono font-bold text-amber-700 dark:text-amber-400">
                       {row.code}
                     </td>
-                    <td className="py-2.5 px-4 text-slate-800 dark:text-slate-200">{row.question}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400">{row.answer}</td>
+                    <td className="py-2 px-4 text-slate-800 dark:text-slate-200">{row.question}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{row.answer}</td>
                   </tr>
                 ))}
               </tbody>
@@ -375,10 +385,37 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
       {/* 2. BANDPLAN */}
       {activeTab === 'bandplan' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800 max-h-[560px] overflow-y-auto">
+            {filteredBandplan.map((b) => (
+              <div key={b.band} className="p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-400">{b.band}</span>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">R2: {b.r2} MHz</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                  <div>
+                    <span className="block text-slate-400 font-sans">CW</span>
+                    {b.cw}
+                  </div>
+                  <div>
+                    <span className="block text-slate-400 font-sans">Digital</span>
+                    {b.digital}
+                  </div>
+                  <div>
+                    <span className="block text-slate-400 font-sans">Fonía</span>
+                    {b.phone}
+                  </div>
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  R1 {b.r1} · R3 {b.r3} — {b.notes}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto max-h-[540px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D111A] text-slate-500 dark:text-slate-400 font-medium">
+              <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#0D111A]">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
                   <th className="py-2.5 px-4">Banda</th>
                   <th className="py-2.5 px-4">Región 1 (MHz)</th>
                   <th className="py-2.5 px-4">Región 2 (MHz)</th>
@@ -392,14 +429,14 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
                 {filteredBandplan.map((b) => (
                   <tr key={b.band} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-4 font-bold text-amber-700 dark:text-amber-400">{b.band}</td>
-                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-300">{b.r1}</td>
-                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-300">{b.r2}</td>
-                    <td className="py-2.5 px-4 text-slate-700 dark:text-slate-300">{b.r3}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400">{b.cw}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400">{b.digital}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400">{b.phone}</td>
-                    <td className="py-2.5 px-4 font-sans text-slate-700 dark:text-slate-300">{b.notes}</td>
+                    <td className="py-2 px-4 font-bold text-amber-700 dark:text-amber-400">{b.band}</td>
+                    <td className="py-2 px-4 text-slate-700 dark:text-slate-300">{b.r1}</td>
+                    <td className="py-2 px-4 text-slate-700 dark:text-slate-300">{b.r2}</td>
+                    <td className="py-2 px-4 text-slate-700 dark:text-slate-300">{b.r3}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{b.cw}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{b.digital}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{b.phone}</td>
+                    <td className="py-2 px-4 font-sans text-slate-700 dark:text-slate-300">{b.notes}</td>
                   </tr>
                 ))}
               </tbody>
@@ -410,16 +447,13 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
 
       {/* 3. MORSE CODE + INTERACTIVE AUDIO KEYER */}
       {activeTab === 'morse' && (
-        <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <Volume2 className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-                <h2 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">
-                  Sintetizador y Práctica de Audio CW
-                </h2>
-              </div>
-
+        <div className="space-y-4">
+          <CollapsibleSection
+            title="Sintetizador y Práctica de Audio CW"
+            summary={`${wpm} WPM · ${toneHz} Hz`}
+            defaultOpen={true}
+          >
+            <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-4 text-xs">
                 <label className="flex items-center gap-2">
                   <span className="text-slate-500 dark:text-slate-400">Velocidad:</span>
@@ -447,98 +481,98 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
                   <span className="font-mono font-semibold tabular-nums">{toneHz} Hz</span>
                 </label>
               </div>
-            </div>
 
-            <div className="flex flex-wrap gap-3">
-              <input
-                type="text"
-                value={morseInput}
-                onChange={(e) => setMorseInput(e.target.value.toUpperCase())}
-                placeholder="Escribe un texto o indicativo para escuchar en CW..."
-                className="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm font-semibold uppercase text-slate-900 dark:text-white"
-              />
-              {isPlaying ? (
-                <button
-                  type="button"
-                  onClick={stopMorseAudio}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white whitespace-nowrap shrink-0"
-                >
-                  <Square className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Detener CW</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => void playMorseText(morseInput)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white whitespace-nowrap shrink-0"
-                >
-                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Reproducir CW</span>
-                </button>
-              )}
-            </div>
-
-            <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm tracking-widest text-amber-700 dark:text-amber-400 break-words">
-              {translatedMorse || '—'}
-            </div>
-          </section>
-
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-5 space-y-5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
-                Alfabeto Internacional y Números (clic para escuchar)
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-9 lg:grid-cols-10 gap-2.5">
-              {Object.entries(MORSE_MAP).map(([char, code]) => (
-                <button
-                  key={char}
-                  type="button"
-                  onClick={() => void playMorseText(char)}
-                  className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] hover:border-amber-500 text-center transition-colors"
-                >
-                  <div className="font-display text-base font-bold text-slate-900 dark:text-white">{char}</div>
-                  <div className="font-mono text-xs text-amber-700 dark:text-amber-400 mt-0.5">{code}</div>
-                </button>
-              ))}
-            </div>
-
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-              <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
-                Prosigns Operativos (Señales de Procedimiento)
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                {MORSE_PROSIGNS.map((p) => (
+              <div className="flex flex-wrap gap-2.5">
+                <input
+                  type="text"
+                  value={morseInput}
+                  onChange={(e) => setMorseInput(e.target.value.toUpperCase())}
+                  placeholder="Escribe un texto o indicativo para escuchar en CW..."
+                  className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm font-semibold uppercase text-slate-900 dark:text-white"
+                />
+                {isPlaying ? (
                   <button
-                    key={p.sign}
                     type="button"
-                    onClick={() => void playMorseText(p.sign)}
-                    className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] hover:border-amber-500 text-left transition-colors"
+                    onClick={stopMorseAudio}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white whitespace-nowrap shrink-0"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">{p.sign}</span>
-                      <span className="font-mono text-xs text-amber-700 dark:text-amber-400">{p.code}</span>
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{p.meaning}</div>
+                    <Square className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Detener CW</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void playMorseText(morseInput)}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white whitespace-nowrap shrink-0"
+                  >
+                    <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Reproducir CW</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm tracking-widest text-amber-700 dark:text-amber-400 break-words">
+                {translatedMorse || '—'}
+              </div>
+            </div>
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            title="Alfabeto Internacional, Números y Prosigns (clic para escuchar)"
+            summary="26 letras · 10 dígitos · 5 prosigns"
+            autoCollapseMobile={true}
+          >
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+                {Object.entries(MORSE_MAP).map(([char, code]) => (
+                  <button
+                    key={char}
+                    type="button"
+                    onClick={() => void playMorseText(char)}
+                    className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] hover:border-amber-500 text-center transition-colors"
+                  >
+                    <div className="font-display text-sm sm:text-base font-bold text-slate-900 dark:text-white">{char}</div>
+                    <div className="font-mono text-[11px] text-amber-700 dark:text-amber-400">{code}</div>
                   </button>
                 ))}
               </div>
+
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  Prosigns Operativos (Señales de Procedimiento)
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                  {MORSE_PROSIGNS.map((p) => (
+                    <button
+                      key={p.sign}
+                      type="button"
+                      onClick={() => void playMorseText(p.sign)}
+                      className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] hover:border-amber-500 text-left transition-colors"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">{p.sign}</span>
+                        <span className="font-mono text-xs text-amber-700 dark:text-amber-400">{p.code}</span>
+                      </div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{p.meaning}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </section>
+          </CollapsibleSection>
         </div>
       )}
 
       {/* 4. FORMULAS */}
       {activeTab === 'formulas' && (
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {filteredFormulas.map((f) => (
             <article
               key={f.title}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-5 space-y-2.5"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 space-y-2"
             >
               <h2 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">{f.title}</h2>
-              <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm font-semibold text-amber-700 dark:text-amber-400">
+              <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs sm:text-sm font-semibold text-amber-700 dark:text-amber-400">
                 {f.equation}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">{f.units}</p>
@@ -553,10 +587,21 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
       {/* 5. ABBREVIATIONS */}
       {activeTab === 'abbreviations' && (
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] overflow-hidden">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-slate-200 dark:divide-slate-800 max-h-[560px] overflow-y-auto">
+            {filteredAbbrs.map((a) => (
+              <div key={a.abbr} className="p-3.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-bold text-amber-700 dark:text-amber-400">{a.abbr}</span>
+                  <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{a.full}</span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{a.meaning}</p>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto max-h-[540px] overflow-y-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D111A] text-slate-500 dark:text-slate-400 font-medium">
+              <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-[#0D111A]">
+                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 font-medium">
                   <th className="py-2.5 px-4 w-32">Abreviación</th>
                   <th className="py-2.5 px-4 w-56">Origen / Inglés</th>
                   <th className="py-2.5 px-4">Significado en Operación</th>
@@ -565,11 +610,11 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {filteredAbbrs.map((a) => (
                   <tr key={a.abbr} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td className="py-2.5 px-4 font-mono font-bold text-amber-700 dark:text-amber-400">
+                    <td className="py-2 px-4 font-mono font-bold text-amber-700 dark:text-amber-400">
                       {a.abbr}
                     </td>
-                    <td className="py-2.5 px-4 font-medium text-slate-800 dark:text-slate-200">{a.full}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400">{a.meaning}</td>
+                    <td className="py-2 px-4 font-medium text-slate-800 dark:text-slate-200">{a.full}</td>
+                    <td className="py-2 px-4 text-slate-600 dark:text-slate-400">{a.meaning}</td>
                   </tr>
                 ))}
               </tbody>
@@ -580,14 +625,14 @@ export const ResourcesHub: React.FC<ResourcesHubProps> = ({ activeTab }) => {
 
       {/* 6. GLOSSARY */}
       {activeTab === 'glossary' && (
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {filteredGlossary.map((g) => (
             <article
               key={g.term}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-5"
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4"
             >
               <h2 className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">{g.term}</h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
                 {g.definition}
               </p>
             </article>

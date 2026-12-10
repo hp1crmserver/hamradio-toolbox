@@ -12,6 +12,7 @@ import type {
 } from '../types/ham';
 import { HAM_BANDS } from '../utils/hamMath';
 import { loadQSLTemplate, saveQSLTemplate } from '../utils/storage';
+import { CollapsibleSection } from './CollapsibleSection';
 import qslAntennaImg from '../assets/images/qsl_antenna_sunset_1796866493102.jpg';
 import qslShackImg from '../assets/images/qsl_shack_night_1796866494240.jpg';
 import qslMountainImg from '../assets/images/qsl_mountain_portable_1796866493291.jpg';
@@ -420,33 +421,30 @@ export const QSLGenerator: React.FC<QSLGeneratorProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-100 text-balance">
-            Estudio de Tarjetas QSL Personalizables
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 text-balance">
+            Estudio de Tarjetas QSL
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Personaliza colores, tamaños tipográficos, fondo y logotipo propio para exportar en PNG o PDF postal (140 × 90 mm).
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleExportPng}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111622] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111622] text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
           >
-            <Download className="w-4 h-4" aria-hidden="true" />
-            <span>Exportar PNG</span>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>PNG</span>
           </button>
           <button
             type="button"
             onClick={handleExportPdf}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition-colors whitespace-nowrap shrink-0"
           >
-            <FileText className="w-4 h-4" aria-hidden="true" />
-            <span>Exportar QSL en PDF</span>
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Exportar PDF</span>
           </button>
         </div>
       </div>
@@ -455,456 +453,463 @@ export const QSLGenerator: React.FC<QSLGeneratorProps> = ({
         <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">{exportStatus}</p>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Customization Controls */}
-        <aside className="xl:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-5 space-y-5">
-          {/* Load from QSO */}
-          {qsos.length > 0 && (
-            <div className="pb-4 border-b border-slate-200 dark:border-slate-800">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Cargar datos desde Libro QSO
-              </label>
-              <select
-                value={selectedQsoId}
-                onChange={(e) => handleLoadQso(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-slate-900 dark:text-white"
-              >
-                <option value="">Seleccionar un QSO guardado...</option>
-                {qsos.map((q) => (
-                  <option key={q.id} value={q.id}>
-                    {q.callsign} · {q.dateUtc} {q.timeUtc}z · {q.band} {q.mode}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left Collapsible Customization Controls (order-2 on mobile so preview sits on top) */}
+        <aside className="xl:col-span-5 order-2 xl:order-1 space-y-3">
+          {/* 1. Station & QSO Data */}
+          <CollapsibleSection
+            title="Datos de Estación y QSO"
+            summary={`${config.myCallsign} → ${config.toCallsign} · ${config.band} ${config.mode}`}
+            defaultOpen={true}
+          >
+            <div className="space-y-3">
+              {qsos.length > 0 && (
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Cargar desde Libro QSO
+                  </label>
+                  <select
+                    value={selectedQsoId}
+                    onChange={(e) => handleLoadQso(e.target.value)}
+                    className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-slate-900 dark:text-white"
+                  >
+                    <option value="">Seleccionar QSO guardado...</option>
+                    {qsos.map((q) => (
+                      <option key={q.id} value={q.id}>
+                        {q.callsign} · {q.dateUtc} {q.timeUtc}z · {q.band} {q.mode}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
-          {/* Theme Selector */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Estilo Base de la Tarjeta
-              </span>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Mi Indicativo
+                  </label>
+                  <input
+                    type="text"
+                    value={config.myCallsign}
+                    onChange={(e) => updateField('myCallsign', e.target.value.toUpperCase())}
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs font-bold uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Cuadrícula Grid
+                  </label>
+                  <input
+                    type="text"
+                    value={config.myGrid}
+                    onChange={(e) => updateField('myGrid', e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    QTH / Ciudad
+                  </label>
+                  <input
+                    type="text"
+                    value={config.myQth}
+                    onChange={(e) => updateField('myQth', e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                    Equipo / Antena
+                  </label>
+                  <input
+                    type="text"
+                    value={config.rigText}
+                    onChange={(e) => updateField('rigText', e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  Mensaje de Saludo
+                </label>
+                <input
+                  type="text"
+                  value={config.greeting}
+                  onChange={(e) => updateField('greeting', e.target.value)}
+                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-xs"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                    Datos del Comunicado
+                  </span>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={config.showTable}
+                      onChange={(e) => updateField('showTable', e.target.checked)}
+                      className="accent-amber-600"
+                    />
+                    <span>Mostrar tabla</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Para</label>
+                    <input
+                      type="text"
+                      value={config.toCallsign}
+                      onChange={(e) => updateField('toCallsign', e.target.value.toUpperCase())}
+                      className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs font-bold uppercase"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Fecha UTC</label>
+                    <input
+                      type="date"
+                      value={config.dateUtc}
+                      onChange={(e) => updateField('dateUtc', e.target.value)}
+                      className="w-full px-1.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-[11px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Hora UTC</label>
+                    <input
+                      type="time"
+                      value={config.timeUtc}
+                      onChange={(e) => updateField('timeUtc', e.target.value)}
+                      className="w-full px-1.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-[11px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Banda</label>
+                    <select
+                      value={config.band}
+                      onChange={(e) => updateField('band', e.target.value as HamBand)}
+                      className="w-full px-1.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
+                    >
+                      {HAM_BANDS.map((b) => (
+                        <option key={b.band} value={b.band}>
+                          {b.band}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">Modo</label>
+                    <select
+                      value={config.mode}
+                      onChange={(e) => updateField('mode', e.target.value as OperatingMode)}
+                      className="w-full px-1.5 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
+                    >
+                      {(['SSB', 'CW', 'FT8', 'FT4', 'RTTY', 'JS8', 'FM'] as OperatingMode[]).map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-500 mb-0.5">RST</label>
+                    <input
+                      type="text"
+                      value={config.rstSent}
+                      onChange={(e) => updateField('rstSent', e.target.value)}
+                      className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {(['PSE QSL', 'TNX QSL'] as const).map((dir) => (
+                    <button
+                      key={dir}
+                      type="button"
+                      onClick={() => updateField('qslDirection', dir)}
+                      className={`flex-1 py-1 text-xs font-mono font-semibold rounded border ${
+                        config.qslDirection === dir
+                          ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                          : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {dir}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </CollapsibleSection>
+
+          {/* 2. Theme & Photo */}
+          <CollapsibleSection
+            title="Estilo y Fondo Fotográfico"
+            summary={config.theme}
+            defaultOpen={false}
+            rightAction={
               <button
                 type="button"
                 onClick={() => applyThemePreset(config.theme)}
                 className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                <span>Restablecer tema</span>
+                <span>Restablecer</span>
               </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {[
-                { id: 'dx-dark', label: 'Expedición DX' },
-                { id: 'vintage-post', label: 'Postal Clásica' },
-                { id: 'blueprint', label: 'Plano Técnico' },
-                { id: 'photo', label: 'Fotografía' },
-                { id: 'custom', label: 'Color Sólido' },
-              ].map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => applyThemePreset(t.id as QSLCardTheme)}
-                  className={`px-2.5 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
-                    config.theme === t.id
-                      ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
-                      : 'bg-slate-50 dark:bg-[#0B0E14] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {config.theme === 'photo' && (
-              <div className="space-y-2.5 pt-2">
-                <div className="flex flex-wrap gap-1.5">
-                  {PHOTO_PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() =>
-                        setConfig((prev) => ({
-                          ...prev,
-                          photoPreset: p.src,
-                          customPhotoDataUrl: undefined,
-                        }))
-                      }
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border ${
-                        !config.customPhotoDataUrl && config.photoPreset === p.src
-                          ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                          : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                      }`}
-                    >
-                      <ImageIcon className="w-3 h-3" aria-hidden="true" />
-                      <span>{p.label}</span>
-                    </button>
-                  ))}
-                </div>
-                <label className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
-                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Subir foto de fondo propia</span>
-                  <input type="file" accept="image/*" onChange={handleUploadBackgroundPhoto} className="hidden" />
-                </label>
-              </div>
-            )}
-          </div>
-
-          {/* Custom Colors */}
-          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Personalización de Colores
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Fondo</span>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="color"
-                    value={bgHex}
-                    onChange={(e) => {
-                      updateField('customBgColor', e.target.value);
-                      if (config.theme === 'photo') updateField('theme', 'custom');
-                    }}
-                    className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
-                  />
-                  <span className="font-mono text-[11px] uppercase">{bgHex}</span>
-                </div>
-              </label>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Acento</span>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="color"
-                    value={accent}
-                    onChange={(e) => updateField('customAccentHex', e.target.value)}
-                    className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
-                  />
-                  <span className="font-mono text-[11px] uppercase">{accent}</span>
-                </div>
-              </label>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Texto principal</span>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="color"
-                    value={primaryText}
-                    onChange={(e) => updateField('customPrimaryTextHex', e.target.value)}
-                    className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
-                  />
-                  <span className="font-mono text-[11px] uppercase">{primaryText}</span>
-                </div>
-              </label>
-
-              <label className="flex flex-col gap-1.5">
-                <span className="text-[11px] text-slate-500 dark:text-slate-400">Secundario</span>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="color"
-                    value={secondaryText}
-                    onChange={(e) => updateField('customSecondaryTextHex', e.target.value)}
-                    className="w-8 h-8 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
-                  />
-                  <span className="font-mono text-[11px] uppercase">{secondaryText}</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          {/* Typography Sizes */}
-          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Tamaños de Texto
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Indicativo</span>
-                  <span className="font-mono tabular-nums">{config.callsignSize}px</span>
-                </div>
-                <input
-                  type="range"
-                  min={72}
-                  max={152}
-                  step={4}
-                  value={config.callsignSize}
-                  onChange={(e) => updateField('callsignSize', Number(e.target.value))}
-                  className="w-full accent-amber-600"
-                />
+            }
+          >
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {[
+                  { id: 'dx-dark', label: 'Expedición DX' },
+                  { id: 'vintage-post', label: 'Postal Clásica' },
+                  { id: 'blueprint', label: 'Plano Técnico' },
+                  { id: 'photo', label: 'Fotografía' },
+                  { id: 'custom', label: 'Color Sólido' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => applyThemePreset(t.id as QSLCardTheme)}
+                    className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                      config.theme === t.id
+                        ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                        : 'bg-slate-50 dark:bg-[#0B0E14] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
 
-              <div>
-                <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Saludo</span>
-                  <span className="font-mono tabular-nums">{config.greetingSize}px</span>
+              {config.theme === 'photo' && (
+                <div className="space-y-2 pt-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    {PHOTO_PRESETS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() =>
+                          setConfig((prev) => ({
+                            ...prev,
+                            photoPreset: p.src,
+                            customPhotoDataUrl: undefined,
+                          }))
+                        }
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border ${
+                          !config.customPhotoDataUrl && config.photoPreset === p.src
+                            ? 'border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                            : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                        }`}
+                      >
+                        <ImageIcon className="w-3 h-3" aria-hidden="true" />
+                        <span>{p.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <label className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Subir foto de fondo propia</span>
+                    <input type="file" accept="image/*" onChange={handleUploadBackgroundPhoto} className="hidden" />
+                  </label>
                 </div>
-                <input
-                  type="range"
-                  min={20}
-                  max={44}
-                  step={2}
-                  value={config.greetingSize}
-                  onChange={(e) => updateField('greetingSize', Number(e.target.value))}
-                  className="w-full accent-amber-600"
-                />
-              </div>
-
-              <div>
-                <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                  <span>Tabla QSO</span>
-                  <span className="font-mono tabular-nums">{config.tableSize}px</span>
-                </div>
-                <input
-                  type="range"
-                  min={22}
-                  max={40}
-                  step={2}
-                  value={config.tableSize}
-                  onChange={(e) => updateField('tableSize', Number(e.target.value))}
-                  className="w-full accent-amber-600"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Custom Logo Import */}
-          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Logotipo Personalizado (Radio Club / Estación)
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
-                <Upload className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{config.logoDataUrl ? 'Cambiar logo' : 'Importar imagen de logo'}</span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  onChange={handleUploadLogo}
-                  className="hidden"
-                />
-              </label>
-
-              {config.logoDataUrl && (
-                <button
-                  type="button"
-                  onClick={() => updateField('logoDataUrl', undefined)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
-                >
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Quitar logo</span>
-                </button>
               )}
             </div>
+          </CollapsibleSection>
 
-            {config.logoDataUrl && (
-              <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
+          {/* 3. Colors & Typography */}
+          <CollapsibleSection
+            title="Colores y Tamaños de Texto"
+            summary={`${config.callsignSize}px · ${accent}`}
+            defaultOpen={false}
+          >
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Fondo</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="color"
+                      value={bgHex}
+                      onChange={(e) => {
+                        updateField('customBgColor', e.target.value);
+                        if (config.theme === 'photo') updateField('theme', 'custom');
+                      }}
+                      className="w-7 h-7 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
+                    />
+                    <span className="font-mono text-[10px] uppercase">{bgHex}</span>
+                  </div>
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Acento</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="color"
+                      value={accent}
+                      onChange={(e) => updateField('customAccentHex', e.target.value)}
+                      className="w-7 h-7 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
+                    />
+                    <span className="font-mono text-[10px] uppercase">{accent}</span>
+                  </div>
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Texto</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="color"
+                      value={primaryText}
+                      onChange={(e) => updateField('customPrimaryTextHex', e.target.value)}
+                      className="w-7 h-7 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
+                    />
+                    <span className="font-mono text-[10px] uppercase">{primaryText}</span>
+                  </div>
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Etiquetas</span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="color"
+                      value={secondaryText}
+                      onChange={(e) => updateField('customSecondaryTextHex', e.target.value)}
+                      className="w-7 h-7 rounded border border-slate-300 dark:border-slate-700 cursor-pointer bg-transparent p-0"
+                    />
+                    <span className="font-mono text-[10px] uppercase">{secondaryText}</span>
+                  </div>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
                 <div>
-                  <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                    Posición del logo
-                  </label>
-                  <select
-                    value={config.logoPosition}
-                    onChange={(e) => updateField('logoPosition', e.target.value as QSLLogoPosition)}
-                    className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-xs"
-                  >
-                    <option value="top-right">Arriba derecha</option>
-                    <option value="top-left">Arriba izquierda</option>
-                    <option value="mid-right">Centro derecha</option>
-                  </select>
+                  <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    <span>Indicativo</span>
+                    <span className="font-mono tabular-nums">{config.callsignSize}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={72}
+                    max={152}
+                    step={4}
+                    value={config.callsignSize}
+                    onChange={(e) => updateField('callsignSize', Number(e.target.value))}
+                    className="w-full accent-amber-600"
+                  />
                 </div>
 
                 <div>
                   <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                    <span>Tamaño logo</span>
-                    <span className="font-mono tabular-nums">{config.logoSizePx}px</span>
+                    <span>Saludo</span>
+                    <span className="font-mono tabular-nums">{config.greetingSize}px</span>
                   </div>
                   <input
                     type="range"
-                    min={70}
-                    max={230}
-                    step={5}
-                    value={config.logoSizePx}
-                    onChange={(e) => updateField('logoSizePx', Number(e.target.value))}
+                    min={20}
+                    max={44}
+                    step={2}
+                    value={config.greetingSize}
+                    onChange={(e) => updateField('greetingSize', Number(e.target.value))}
+                    className="w-full accent-amber-600"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                    <span>Tabla QSO</span>
+                    <span className="font-mono tabular-nums">{config.tableSize}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={22}
+                    max={40}
+                    step={2}
+                    value={config.tableSize}
+                    onChange={(e) => updateField('tableSize', Number(e.target.value))}
                     className="w-full accent-amber-600"
                   />
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          </CollapsibleSection>
 
-          {/* Station Fields */}
-          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Mi Indicativo
+          {/* 4. Custom Logo */}
+          <CollapsibleSection
+            title="Logotipo Personalizado"
+            summary={config.logoDataUrl ? `Activo (${config.logoSizePx}px)` : 'Opcional'}
+            defaultOpen={false}
+          >
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{config.logoDataUrl ? 'Cambiar logo' : 'Importar imagen de logo'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={handleUploadLogo}
+                    className="hidden"
+                  />
                 </label>
-                <input
-                  type="text"
-                  value={config.myCallsign}
-                  onChange={(e) => updateField('myCallsign', e.target.value.toUpperCase())}
-                  className="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm font-bold uppercase"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                  Cuadrícula Grid
-                </label>
-                <input
-                  type="text"
-                  value={config.myGrid}
-                  onChange={(e) => updateField('myGrid', e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-sm"
-                />
-              </div>
-            </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                QTH / Ciudad y País
-              </label>
-              <input
-                type="text"
-                value={config.myQth}
-                onChange={(e) => updateField('myQth', e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-sm"
-              />
-            </div>
+                {config.logoDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updateField('logoDataUrl', undefined)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md text-rose-600 dark:text-rose-400 hover:bg-rose-500/10"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Quitar logo</span>
+                  </button>
+                )}
+              </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Mensaje de Saludo
-              </label>
-              <input
-                type="text"
-                value={config.greeting}
-                onChange={(e) => updateField('greeting', e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-sm"
-              />
-            </div>
+              {config.logoDataUrl && (
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                      Posición del logo
+                    </label>
+                    <select
+                      value={config.logoPosition}
+                      onChange={(e) => updateField('logoPosition', e.target.value as QSLLogoPosition)}
+                      className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-xs"
+                    >
+                      <option value="top-right">Arriba derecha</option>
+                      <option value="top-left">Arriba izquierda</option>
+                      <option value="mid-right">Centro derecha</option>
+                    </select>
+                  </div>
 
-            <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
-                Equipo y Antena
-              </label>
-              <input
-                type="text"
-                value={config.rigText}
-                onChange={(e) => updateField('rigText', e.target.value)}
-                className="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] text-sm"
-              />
+                  <div>
+                    <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                      <span>Tamaño logo</span>
+                      <span className="font-mono tabular-nums">{config.logoSizePx}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={70}
+                      max={230}
+                      step={5}
+                      value={config.logoSizePx}
+                      onChange={(e) => updateField('logoSizePx', Number(e.target.value))}
+                      className="w-full accent-amber-600"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-
-          {/* QSO Confirmation Fields */}
-          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Datos del Comunicado
-              </span>
-              <label className="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={config.showTable}
-                  onChange={(e) => updateField('showTable', e.target.checked)}
-                  className="accent-amber-600"
-                />
-                <span>Incluir tabla QSO</span>
-              </label>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5">
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Para (To Radio)</label>
-                <input
-                  type="text"
-                  value={config.toCallsign}
-                  onChange={(e) => updateField('toCallsign', e.target.value.toUpperCase())}
-                  className="w-full px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs font-bold uppercase"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Fecha UTC</label>
-                <input
-                  type="date"
-                  value={config.dateUtc}
-                  onChange={(e) => updateField('dateUtc', e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Hora UTC</label>
-                <input
-                  type="time"
-                  value={config.timeUtc}
-                  onChange={(e) => updateField('timeUtc', e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Banda</label>
-                <select
-                  value={config.band}
-                  onChange={(e) => updateField('band', e.target.value as HamBand)}
-                  className="w-full px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
-                >
-                  {HAM_BANDS.map((b) => (
-                    <option key={b.band} value={b.band}>
-                      {b.band}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Modo</label>
-                <select
-                  value={config.mode}
-                  onChange={(e) => updateField('mode', e.target.value as OperatingMode)}
-                  className="w-full px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
-                >
-                  {(['SSB', 'CW', 'FT8', 'FT4', 'RTTY', 'JS8', 'FM'] as OperatingMode[]).map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">RST</label>
-                <input
-                  type="text"
-                  value={config.rstSent}
-                  onChange={(e) => updateField('rstSent', e.target.value)}
-                  className="w-full px-2 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-[#0B0E14] font-mono text-xs"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-1">
-              {(['PSE QSL', 'TNX QSL'] as const).map((dir) => (
-                <button
-                  key={dir}
-                  type="button"
-                  onClick={() => updateField('qslDirection', dir)}
-                  className={`flex-1 py-1.5 text-xs font-mono font-semibold rounded-md border ${
-                    config.qslDirection === dir
-                      ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {dir}
-                </button>
-              ))}
-            </div>
-          </div>
+          </CollapsibleSection>
         </aside>
 
-        {/* Live QSL Postcard Preview */}
-        <section className="xl:col-span-7 space-y-3 xl:sticky xl:top-6">
+        {/* Live QSL Postcard Preview (order-1 on mobile so it stays immediately visible) */}
+        <section className="xl:col-span-7 order-1 xl:order-2 space-y-3 xl:sticky xl:top-4">
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111622] p-4 sm:p-6">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3">
               <span className="font-medium">Vista previa en tiempo real (140 × 90 mm)</span>

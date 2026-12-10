@@ -40,38 +40,36 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
 
   return (
     <div className="w-full border-b border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-[#0D111A]">
-      <div className="max-w-[1440px] mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-4 text-xs">
-        <div className="flex flex-wrap items-center gap-3 text-slate-600 dark:text-slate-300">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-600 dark:text-slate-300 min-w-0">
           <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
             {operator.callsign}
           </span>
           <span aria-hidden="true">·</span>
           <span className="font-mono tabular-nums">Grid {operator.location.grid}</span>
-          <span aria-hidden="true">·</span>
-          <span className="truncate max-w-[220px]">{operator.location.cityLabel}</span>
+          <span aria-hidden="true" className="hidden sm:inline">·</span>
+          <span className="hidden sm:inline truncate max-w-[200px]">{operator.location.cityLabel}</span>
           <button
             type="button"
             onClick={onOpenLocationModal}
             className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:underline font-medium whitespace-nowrap shrink-0"
           >
             <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Establecer ubicación</span>
+            <span>Ubicación</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-slate-600 dark:text-slate-300">
-          <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 text-slate-600 dark:text-slate-300 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums text-[11px] sm:text-xs">
             <span className="text-slate-900 dark:text-slate-100 font-medium">
-              Local {localStr}
+              Loc {localStr}
             </span>
             <span aria-hidden="true">·</span>
             <span>UTC {utcStr}</span>
-            <span aria-hidden="true">·</span>
-            <span>SFI {solar.sfi}</span>
-            <span aria-hidden="true">·</span>
-            <span>Kp {solar.kp}</span>
-            <span aria-hidden="true">·</span>
-            <span>SSN {solar.ssn}</span>
+            <span aria-hidden="true" className="hidden md:inline">·</span>
+            <span className="hidden md:inline">SFI {solar.sfi}</span>
+            <span aria-hidden="true" className="hidden md:inline">·</span>
+            <span className="hidden md:inline">Kp {solar.kp}</span>
           </div>
 
           <button
@@ -83,12 +81,12 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             {theme === 'dark' ? (
               <>
                 <Sun className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-                <span>Modo claro</span>
+                <span>Claro</span>
               </>
             ) : (
               <>
                 <Moon className="w-3.5 h-3.5 text-slate-700" aria-hidden="true" />
-                <span>Modo oscuro</span>
+                <span>Oscuro</span>
               </>
             )}
           </button>
